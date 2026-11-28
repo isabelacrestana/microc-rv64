@@ -23,14 +23,14 @@ def solve_liveness(cfg):
 
     changed = True
 
-    while (changed):
+    while changed:
         changed = False
 
-        for block_id, block in block.sucessors:
+        for block_id, block in cfg.blocks.items():
 
             new_out = set()
 
-            for successor_id in block.sucessors:
+            for successor_id in block.successors:
                 new_out = new_out | live_in[successor_id]
 
             new_in = use_per_block[block_id] | (new_out - def_per_block[block_id])
@@ -51,9 +51,9 @@ def solve_instruction_liveness(cfg, liveness):
     live_after = {}
 
     for block_id, block in cfg.blocks.items():
-        current_alive = liveness.live_out[block.start]
+        current_alive = set(liveness.live_out[block.start])
 
-        for i in reversed(block.start, block.stop):
+        for i in range(block.stop - 1, block.start - 1, -1):
             instruction = cfg.function.instructions[i]
             live_after[i] = set(current_alive)
             live_before[i] = ir.uses(instruction) | (live_after[i] - ir.defs(instruction))
